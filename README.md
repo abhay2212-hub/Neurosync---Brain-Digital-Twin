@@ -107,6 +107,20 @@ python -m uvicorn server.app:app --port 8010
 * Tests: `python -m pytest -q`
 * Raw EDFs are cached in `~/mne_data` (override with `NEUROSYNC_RAW`).
 
+## Deploy
+
+**Frontend → Vercel (static).** `vercel.json` serves only `web/`. `.vercelignore` hides the Python code, so Vercel doesn't try
+to build a FastAPI function: PyTorch + MNE are far over Vercel's serverless size limit. With no backend, the site runs in
+demo mode (precomputed data and what-if results).
+
+**Live backend → any Docker host** (Render, Railway, Fly.io, Hugging Face Spaces):
+```bash
+docker build -t neurosync . && docker run -p 7860:7860 neurosync     # local test
+```
+On Render: New → Web Service → this repo → runtime *Docker* (it sets `$PORT` automatically).
+Then put the backend URL in `web/config.js` (`window.NEUROSYNC_API = 'https://your-app.onrender.com'`) and redeploy Vercel.
+Live analysis, uploads and live what-if then work from the Vercel site. Restrict CORS with `NEUROSYNC_CORS=https://your-site.vercel.app`.
+
 ## Dashboard tour (plain-language UI)
 1. **Recording:** pick a demo person, type **any PhysioNet person (1–109)** to download and analyse them live (~20 s), or
    **upload your own EEG file** (.edf/.bdf/.fif…; standard 10-20 channels, legacy T3/T4/T5/T6 names and up to 4 missing

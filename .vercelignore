@@ -1,0 +1,10 @@
+# Vercel only serves the static dashboard in web/. The Python backend runs elsewhere (see Dockerfile).
+neurosync/
+server/
+tests/
+artifacts/
+data_cache/
+requirements.txt
+pyproject.toml
+Dockerfile
+*.py

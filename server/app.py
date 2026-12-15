@@ -17,6 +17,7 @@ import uuid
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -25,6 +26,9 @@ from neurosync.counterfactual import simulate
 from neurosync import live
 
 app = FastAPI(title="NeuroSync", version="2.0")
+# allow the static dashboard (e.g. on Vercel) to call this API from another domain
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("NEUROSYNC_CORS", "*").split(","),
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 IU = np.triu_indices(len(CHANNELS), 1)
 PCFG = PipelineConfig()
 _model = None

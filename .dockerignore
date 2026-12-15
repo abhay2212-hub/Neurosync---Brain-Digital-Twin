@@ -1,0 +1,6 @@
+data_cache/
+__pycache__/
+.pytest_cache/
+.claude/
+*.zip
+artifacts/full_run.log

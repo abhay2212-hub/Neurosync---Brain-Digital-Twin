@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const $ = (id) => document.getElementById(id);
+const API = (window.NEUROSYNC_API || '').replace(/\/$/, '');
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -329,7 +330,7 @@ async function runWhatIf() {
       const a = S.counterfactuals[+when.slice(1)]; r = { ...a[kind][node], time: a.time };
     } else {
       const time = when === 'now' ? S.times[Math.round(st.t)] : +when.slice(1);
-      const res = await fetch('/api/counterfactual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, time, node, kind }) });
+      const res = await fetch(API + '/api/counterfactual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, time, node, kind }) });
       if (!res.ok) throw new Error((await res.json()).detail);
       r = await res.json();
     }
@@ -369,8 +370,8 @@ async function analyse(kind) {
   $('pnGo').disabled = true;
   try {
     let res;
-    if (kind === 'pn') res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: +$('pnId').value, seizures: $('addSz').checked }) });
-    else { const fd = new FormData(); fd.append('file', $('file').files[0]); fd.append('seizures', $('addSz').checked); res = await fetch('/api/upload', { method: 'POST', body: fd }); }
+    if (kind === 'pn') res = await fetch(API + '/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: +$('pnId').value, seizures: $('addSz').checked }) });
+    else { const fd = new FormData(); fd.append('file', $('file').files[0]); fd.append('seizures', $('addSz').checked); res = await fetch(API + '/api/upload', { method: 'POST', body: fd }); }
     const body = await res.json();
     if (!res.ok) throw new Error(body.detail || res.statusText);
     st.list = st.list.filter((s) => s.id !== body.id); st.list.push(body);
@@ -490,7 +491,7 @@ function loop(now) {
 async function main() {
   const [D, brain] = await Promise.all([fetch('data/session.json').then((r) => r.json()), fetch('data/brain.json').then((r) => r.json())]);
   st.D = D; st.list = D.subjects; N = D.meta.channels.length; edges = D.meta.edges; E = edges.length;
-  try { st.live = (await fetch('/api/health')).ok; } catch { st.live = false; }
+  try { const h = await fetch(API + '/api/health'); st.live = h.ok && (await h.json()).ok === true; } catch { st.live = false; }
   document.body.classList.toggle('live', st.live);
   buildBrain(brain); wire(); selectSubject(st.list[0].id); legend(); resize();
   addEventListener('resize', resize);
