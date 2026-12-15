@@ -1,0 +1,56 @@
+== 1. EEG ingestion + preprocessing (filter, notch, CAR, ICA) + dynamic PLV graphs
+  subject   1 [physionet-eegbci] windows=491 ICA-excluded=[0] (0.0s)
+  subject   2 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject   3 [physionet-eegbci] windows=491 ICA-excluded=[0] (0.0s)
+  subject   4 [physionet-eegbci] windows=487 ICA-excluded=[0, 2] (0.0s)
+  subject   5 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject   6 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject   7 [physionet-eegbci] windows=491 ICA-excluded=[0] (0.0s)
+  subject   8 [physionet-eegbci] windows=487 ICA-excluded=[] (0.0s)
+  subject   9 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject  10 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject   9 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+  subject  10 [physionet-eegbci] windows=487 ICA-excluded=[0] (0.0s)
+   train sequences: 3820   held-out-subject sequences: 952
+== 2. Contrastive pre-training + Neural-ODE forecasting (held-out subjects = cross-subject test)
+[pretrain] ep 1  nt-xent 1.702  subject-acc 0.47  (25s)
+[pretrain] ep 2  nt-xent 1.284  subject-acc 0.66  (26s)
+[pretrain] ep 3  nt-xent 1.209  subject-acc 0.69  (27s)
+[pretrain] ep 4  nt-xent 1.169  subject-acc 0.67  (28s)
+[pretrain] ep 5  nt-xent 1.141  subject-acc 0.60  (40s)
+[pretrain] ep 6  nt-xent 1.203  subject-acc 0.34  (46s)
+[forecast] ep 1  train 1.688  val featMSE 1.178 (persist 1.296)  edgeMSE 0.0072 (persist 0.0068)  (37s)
+[forecast] ep 2  train 1.959  val featMSE 1.156 (persist 1.296)  edgeMSE 0.0088 (persist 0.0068)  (21s)
+[forecast] ep 3  train 2.083  val featMSE 1.174 (persist 1.296)  edgeMSE 0.0068 (persist 0.0068)  (19s)
+[forecast] ep 4  train 1.698  val featMSE 1.194 (persist 1.296)  edgeMSE 0.0073 (persist 0.0068)  (48s)
+[forecast] ep 5  train 1.587  val featMSE 1.132 (persist 1.296)  edgeMSE 0.0065 (persist 0.0068)  (27s)
+[forecast] ep 6  train 1.428  val featMSE 1.100 (persist 1.296)  edgeMSE 0.0066 (persist 0.0068)  (45s)
+[forecast] ep 7  train 1.385  val featMSE 1.103 (persist 1.296)  edgeMSE 0.0064 (persist 0.0068)  (29s)
+[forecast] ep 8  train 1.373  val featMSE 1.073 (persist 1.296)  edgeMSE 0.0063 (persist 0.0068)  (60s)
+[forecast] ep 9  train 1.369  val featMSE 1.071 (persist 1.296)  edgeMSE 0.0062 (persist 0.0068)  (55s)
+[forecast] ep 10  train 1.359  val featMSE 1.068 (persist 1.296)  edgeMSE 0.0062 (persist 0.0068)  (56s)
+== 2b. Ablation: same model WITHOUT contrastive pre-training
+[forecast] ep 1  train 1.239  val featMSE 1.014 (persist 1.296)  edgeMSE 0.0063 (persist 0.0068)  (55s)
+[forecast] ep 2  train 1.108  val featMSE 0.978 (persist 1.296)  edgeMSE 0.0061 (persist 0.0068)  (56s)
+[forecast] ep 3  train 1.074  val featMSE 0.964 (persist 1.296)  edgeMSE 0.0061 (persist 0.0068)  (53s)
+[forecast] ep 4  train 1.044  val featMSE 0.973 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (53s)
+[forecast] ep 5  train 1.014  val featMSE 0.937 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (52s)
+[forecast] ep 6  train 0.983  val featMSE 0.943 (persist 1.296)  edgeMSE 0.0061 (persist 0.0068)  (58s)
+[forecast] ep 7  train 0.958  val featMSE 0.942 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (62s)
+[forecast] ep 8  train 0.938  val featMSE 0.942 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (64s)
+[forecast] ep 9  train 0.921  val featMSE 0.943 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (53s)
+[forecast] ep 10  train 0.911  val featMSE 0.942 (persist 1.296)  edgeMSE 0.0060 (persist 0.0068)  (53s)
+== 3. Anomaly detection on held-out subjects with injected focal seizures
+   S009: neurosync_fused AUROC=0.978  neurosync_twin_only AUROC=0.917  bandpower_baseline AUROC=0.970  connectivity_baseline AUROC=0.973
+         latency(s): neurosync_fused=1.5  neurosync_twin_only=11.0  bandpower_baseline=0.0  connectivity_baseline=2.0
+         localisation: ['T7']->['T7', 'F7', 'P8'] OK; ['P4', 'O2']->['P4', 'O2', 'C4'] OK; ['C3']->['C3', 'F7', 'T7'] OK
+== 4. Counterfactual simulations for S009
+   S010: neurosync_fused AUROC=0.816  neurosync_twin_only AUROC=0.359  bandpower_baseline AUROC=0.705  connectivity_baseline AUROC=0.837
+         latency(s): neurosync_fused=2.5  neurosync_twin_only=14.8  bandpower_baseline=1.2  connectivity_baseline=2.3
+         localisation: ['T7']->['T7', 'Fp2', 'P7'] OK; ['P4', 'O2']->['C4', 'O2', 'P4'] OK; ['C3']->['C3', 'T7', 'F3'] OK
+== 4. Counterfactual simulations for S010
+== 5. Sensitivity sweep: seizure amplitude vs detection AUROC
+   amp x0.6: neurosync_fused=0.464  neurosync_twin_only=0.445  bandpower_baseline=0.432  connectivity_baseline=0.554
+   amp x1.0: neurosync_fused=0.691  neurosync_twin_only=0.466  bandpower_baseline=0.643  connectivity_baseline=0.757
+   amp x1.5: neurosync_fused=0.791  neurosync_twin_only=0.561  bandpower_baseline=0.753  connectivity_baseline=0.840
+   amp x2.5: neurosync_fused=0.897  neurosync_twin_only=0.638  bandpower_baseline=0.837  connectivity_baseline=0.905

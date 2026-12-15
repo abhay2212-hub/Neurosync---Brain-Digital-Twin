@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NeuroSync — Digital Twin of the Human Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" class="logo"><path d="M4 17h6l2.5-7 4 14 3.5-10 2 3h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>NeuroSync</b><small>An AI "digital twin" that learns how a person's brain normally behaves, and spots when something unusual happens.</small></div>
+  </div>
+  <nav>
+    <button class="ghost" id="openHow">How it works</button>
+    <button class="ghost" id="openAcc">How accurate is it?</button>
+  </nav>
+</header>
+
+<main>
+  <section id="stage">
+    <div id="three"></div>
+
+    <div class="status" id="status">
+      <div class="time"><span id="clock">0.0</span> s</div>
+      <div class="headline" id="headline">Loading…</div>
+      <div class="sub" id="subline"></div>
+    </div>
+
+    <div class="viewbar">
+      <label>Colour the brain by
+        <select id="colorBy">
+          <option value="anomaly">Unusual activity</option>
+          <option value="2">Relaxed rhythm (alpha waves)</option>
+          <option value="3">Active thinking (beta waves)</option>
+          <option value="1">Drowsy rhythm (theta waves)</option>
+          <option value="0">Slow waves (delta)</option>
+        </select>
+      </label>
+      <label>Lines show
+        <select id="lines">
+          <option value="obs">Regions working in sync</option>
+          <option value="twin">What the AI predicted</option>
+          <option value="div">Where the AI was surprised</option>
+          <option value="none">Hide lines</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="labels"> Electrode names</label>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div id="whatifBanner" class="banner hidden"><span id="whatifText"></span><button id="whatifExit">Back to recording</button></div>
+  </section>
+
+  <footer>
+    <div class="transport">
+      <button id="play" class="round" title="Play / pause (space)">▶</button>
+      <div class="seg" id="speed"><button data-s="1" class="on">1×</button><button data-s="4">4×</button><button data-s="10">10×</button></div>
+      <span class="tl-title">How unusual the brain activity is, over time <em>(click to jump)</em></span>
+      <span class="tl-legend"><i class="sw a"></i>unusualness <i class="sw s"></i>test seizure inserted <i class="sw h"></i>alarm line</span>
+    </div>
+    <canvas id="timeline"></canvas>
+    <div class="eeg-title">Raw brain waves from the scalp (cleaned)</div>
+    <canvas id="eeg"></canvas>
+  </footer>
+
+  <aside>
+    <div class="panel">
+      <h3>1 · Recording</h3>
+      <select id="subject"></select>
+      <div class="facts" id="facts"></div>
+      <details class="more" id="loadMore">
+        <summary>Analyse another person or your own file</summary>
+        <div class="live-only">
+          <div class="row"><span>PhysioNet person (1–109)</span><input type="number" id="pnId" min="1" max="109" value="42"><button class="primary sm" id="pnGo">Analyse</button></div>
+          <div class="row"><label class="upload">Or upload your own EEG file (.edf)<input type="file" id="file" accept=".edf,.bdf,.fif,.gdf,.set,.vhdr"></label></div>
+          <label class="chk"><input type="checkbox" id="addSz" checked> Insert test seizures (so you can check the AI)</label>
+          <div class="progress hidden" id="progress"></div>
+        </div>
+        <p class="static-only note">Start the server (<code>python -m uvicorn server.app:app --port 8010</code>) to analyse any of the 109 PhysioNet people or upload your own EEG.</p>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h3>2 · What the AI found</h3>
+      <div id="events"></div>
+    </div>
+
+    <div class="panel">
+      <h3>3 · Brain regions right now</h3>
+      <div id="regions"></div>
+    </div>
+
+    <div class="panel">
+      <h3>4 · What if…?</h3>
+      <p class="note">Ask the digital twin to imagine a change and predict the next 8 seconds.</p>
+      <div class="whatif">
+        <span>What if the</span>
+        <select id="wiNode"></select>
+        <span>were</span>
+        <select id="wiKind"><option value="lesion">switched off</option><option value="stimulate">stimulated</option></select>
+        <span>at</span>
+        <select id="wiWhen"></select>
+        <button class="primary" id="wiRun">Predict →</button>
+      </div>
+      <div id="wiResult"></div>
+    </div>
+  </aside>
+</main>
+
+<div id="modal" class="modal hidden"><div class="sheet"><button class="close" id="closeModal">×</button><div id="modalBody"></div></div></div>
+<div id="loading"><div class="pulse"></div><p>Loading brain model…</p></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
